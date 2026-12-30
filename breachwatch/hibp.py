@@ -12,12 +12,12 @@ import re
 
 import requests
 
-from passaudit import __version__
+from breachwatch import __version__
 
 API_URL = "https://api.pwnedpasswords.com/range/{prefix}"
 DEFAULT_TIMEOUT = 5.0
 HEADERS = {
-    "User-Agent": f"passaudit/{__version__}",
+    "User-Agent": f"breachwatch/{__version__}",
     "Add-Padding": "true",
 }
 

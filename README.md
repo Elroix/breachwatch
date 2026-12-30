@@ -1,4 +1,4 @@
-# passaudit
+# breachwatch
 
 A command-line tool that answers two questions about a password without revealing it:
 
@@ -6,7 +6,7 @@ A command-line tool that answers two questions about a password without revealin
 2. **Has it leaked?** Checked against [Have I Been Pwned](https://haveibeenpwned.com/Passwords) (HIBP) using k-anonymity, so neither the password nor its full hash is sent.
 
 ```text
-$ passaudit
+$ breachwatch
 Password (hidden):
 Strength  Very Weak (12.0 bits effective, 37.6 if random)
           - a common password or word
@@ -25,23 +25,23 @@ pip install .
 ## Usage
 
 ```bash
-passaudit                        # hidden prompt, strength and breach check
-passaudit --no-network           # strength only, fully offline
-passaudit --json                 # machine-readable output
-passaudit --timeout 10           # network connect/read timeout in seconds
-passaudit --min-tier strong      # require at least "Strong" to pass
-passaudit --version
+breachwatch                        # hidden prompt, strength and breach check
+breachwatch --no-network           # strength only, fully offline
+breachwatch --json                 # machine-readable output
+breachwatch --timeout 10           # network connect/read timeout in seconds
+breachwatch --min-tier strong      # require at least "Strong" to pass
+breachwatch --version
 ```
 
-`python -m passaudit.cli` works the same way without installing the command.
+`python -m breachwatch.cli` works the same way without installing the command.
 
 Passwords are never accepted as arguments, because arguments end up in shell history and process listings. When stdin is piped, the first line is used, which suits password managers and scripts:
 
 ```bash
-your-password-manager show example.com | passaudit --json
+your-password-manager show example.com | breachwatch --json
 ```
 
-Avoid `echo 'my password' | passaudit`: it puts the password in your shell history.
+Avoid `echo 'my password' | breachwatch`: it puts the password in your shell history.
 
 Color is used only on a terminal, and is turned off by setting `NO_COLOR`.
 
@@ -97,7 +97,7 @@ A definite failure outranks an incomplete check: a weak password returns `2` eve
 ```mermaid
 sequenceDiagram
     participant U as You
-    participant P as passaudit (local)
+    participant P as breachwatch (local)
     participant H as HIBP range API
     U->>P: password (hidden input)
     P->>P: SHA-1, split into 5 + 35 hex characters
@@ -113,7 +113,7 @@ If any line of the response is malformed, the check fails instead of skipping th
 
 ### Strength estimate
 
-`length x log2(character pool)` is only right for randomly generated passwords. passaudit looks for repeated characters, sequences, keyboard walks, repeated blocks, years and common words (including spellings like `P@ssw0rd`), then finds the cheapest way to describe the password using those patterns plus individual characters. That is the **effective entropy**, and it sets the tier:
+`length x log2(character pool)` is only right for randomly generated passwords. breachwatch looks for repeated characters, sequences, keyboard walks, repeated blocks, years and common words (including spellings like `P@ssw0rd`), then finds the cheapest way to describe the password using those patterns plus individual characters. That is the **effective entropy**, and it sets the tier:
 
 | Tier | Effective entropy |
 | ---- | ----------------- |
@@ -129,16 +129,16 @@ Pool entropy and Shannon entropy are included in the JSON output for comparison.
 
 | File | Purpose |
 | ---- | ------- |
-| `passaudit/entropy.py` | Entropy, pattern detection and tiers. No I/O. |
-| `passaudit/hibp.py` | k-anonymity client, response parsing and padding. |
-| `passaudit/cli.py` | Input, output, policy and exit codes. |
+| `breachwatch/entropy.py` | Entropy, pattern detection and tiers. No I/O. |
+| `breachwatch/hibp.py` | k-anonymity client, response parsing and padding. |
+| `breachwatch/cli.py` | Input, output, policy and exit codes. |
 
 ## Threat model and limitations
 
 **Protected against**
 
 - Shell history and process listings: there is no password argument, and mistyped arguments are not repeated in error messages.
-- Shoulder surfing: input is hidden, and passaudit refuses to read from a terminal that cannot hide it.
+- Shoulder surfing: input is hidden, and breachwatch refuses to read from a terminal that cannot hide it.
 - HIBP or a network observer learning the password: only the hash prefix is sent, over HTTPS.
 - Leaks through output: errors use fixed messages and never show a traceback.
 

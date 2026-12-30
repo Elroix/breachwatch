@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from passaudit.entropy import (
+from breachwatch.entropy import (
     Tier,
     analyze,
     character_pool_size,

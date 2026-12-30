@@ -1,4 +1,4 @@
-"""Command-line entry point for passaudit."""
+"""Command-line entry point for breachwatch."""
 
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, NoReturn
 
-from passaudit import __version__
-from passaudit.entropy import StrengthReport, Tier, analyze
+from breachwatch import __version__
+from breachwatch.entropy import StrengthReport, Tier, analyze
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -54,7 +54,7 @@ class _Parser(argparse.ArgumentParser):
 
     argparse normally repeats bad arguments in its message, which would print a
     password that someone typed on the command line by mistake. It also exits
-    with 2, which passaudit reserves for failed audits.
+    with 2, which breachwatch reserves for failed audits.
     """
 
     def error(self, message: str) -> NoReturn:
@@ -78,7 +78,7 @@ def _positive_seconds(value: str) -> float:
 def build_parser() -> argparse.ArgumentParser:
     """Create the argument parser."""
     parser = _Parser(
-        prog="passaudit",
+        prog="breachwatch",
         description="Check a password's strength locally and its breach exposure "
         "through Have I Been Pwned, without revealing the password.",
         epilog="The password is read from a hidden prompt, or from the first line "
@@ -143,7 +143,7 @@ def _read_piped_line() -> str:
 
 def check_breaches(password: str, timeout: float) -> BreachResult:
     """Look the password up in HIBP, turning failures into a result."""
-    from passaudit import hibp  # Imported late so offline use never loads requests.
+    from breachwatch import hibp  # Imported late so offline use never loads requests.
 
     try:
         count = hibp.breach_count(password, timeout=timeout)
@@ -265,7 +265,7 @@ def _print_error(message: str, as_json: bool) -> None:
     if as_json:
         print(json.dumps({"error": message, "exit_code": EXIT_ERROR}, indent=2))
     else:
-        print(f"passaudit: {message}", file=sys.stderr)
+        print(f"breachwatch: {message}", file=sys.stderr)
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -294,12 +294,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     except InputError as exc:
         _print_error(str(exc), args.json)
     except KeyboardInterrupt:
-        print("\npassaudit: cancelled.", file=sys.stderr)
+        print("\nbreachwatch: cancelled.", file=sys.stderr)
     except OSError:
         # Usually the program reading our output went away (Windows reports that
         # as a plain OSError). Redirect stdout so the flush at exit cannot fail.
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
-        print("passaudit: could not read input or write output.", file=sys.stderr)
+        print("breachwatch: could not read input or write output.", file=sys.stderr)
     except Exception as exc:  # Never show a traceback: it could reveal input.
         _print_error(f"Unexpected error ({type(exc).__name__}).", args.json)
     return EXIT_ERROR

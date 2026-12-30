@@ -6,7 +6,7 @@ import traceback
 import pytest
 import requests
 
-from passaudit import hibp
+from breachwatch import hibp
 
 PASSWORD = "password"
 PREFIX = "5BAA6"
@@ -43,7 +43,7 @@ def test_request_sends_only_the_prefix_and_expected_headers():
     ((url, kwargs),) = session.calls
     assert url == f"https://api.pwnedpasswords.com/range/{PREFIX}"
     assert kwargs["headers"]["Add-Padding"] == "true"
-    assert kwargs["headers"]["User-Agent"].startswith("passaudit/")
+    assert kwargs["headers"]["User-Agent"].startswith("breachwatch/")
     assert kwargs["timeout"] == 2.5
     assert kwargs["allow_redirects"] is False
 

@@ -9,7 +9,7 @@ import warnings
 
 import pytest
 
-from passaudit import __version__, cli, hibp
+from breachwatch import __version__, cli, hibp
 
 STRONG = "vK8#qZ2!mX7$wB4&"
 WEAK = "aaaa1234"
@@ -201,7 +201,7 @@ def test_version(capsys):
 
 def test_module_runs_offline_with_redirected_output():
     done = subprocess.run(
-        [sys.executable, "-m", "passaudit.cli", "--no-network"],
+        [sys.executable, "-m", "breachwatch.cli", "--no-network"],
         input=STRONG.encode(),
         capture_output=True,
         timeout=30,
@@ -215,7 +215,7 @@ def test_module_runs_offline_with_redirected_output():
 
 def test_closed_output_pipe_exits_1_cleanly():
     process = subprocess.Popen(
-        [sys.executable, "-m", "passaudit.cli", "--no-network"],
+        [sys.executable, "-m", "breachwatch.cli", "--no-network"],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

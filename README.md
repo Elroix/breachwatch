@@ -164,3 +164,7 @@ pytest
 ```
 
 Tests use fake HTTP responses, and a fixture fails any test that tries to open a network connection.
+
+## License
+
+[MIT](LICENSE)
